@@ -1,0 +1,13 @@
+Mesure;Valeur
+chiffrement_ms;0.011990098999831389
+dechiffrement_ms;0.01191662900191659
+ratchet_ms;0.008396504990287212
+derivation_session_ms;0.007074889998875733
+taille_message_octets;1487.89
+taille_entete_octets;56.89
+taille_cle_octets;32
+iterations;1000
+rejeux_acceptes_sans_protection;1000
+rejeux_acceptes_avec_protection;1
+taux_reussite_sans_protection;100.0
+taux_reussite_avec_protection;0.1
