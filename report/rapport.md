@@ -98,13 +98,9 @@ L'attaque de la section 4 porte sur l'étape 3. Sans vérification, Alice calcul
 
 Le paquet de clefs publié fait 128 octets. Ses trois champs ont une taille fixe et se suivent sans séparateur.
 
-```
-0             32            64                          128
-+-------------+-------------+----------------------------+
-|  identité   |   prekey    |         signature          |
-|  Ed25519    |   X25519    |          Ed25519           |
-|  32 octets  |  32 octets  |         64 octets          |
-+-------------+-------------+----------------------------+
+```mermaid
+flowchart LR
+    I["identité<br/>Ed25519<br/>32 octets<br/>(0 à 31)"] --- P["prekey<br/>X25519<br/>32 octets<br/>(32 à 63)"] --- S["signature<br/>Ed25519<br/>64 octets<br/>(64 à 127)"]
 ```
 
 Le même paquet existe en JSON, avec les champs encodés en Base64. Un paquet dont un champ n'a pas la bonne taille est rejeté dès sa construction.
@@ -127,11 +123,12 @@ RK = HKDF-SHA256(secret,
 
 Elle sert uniquement à initialiser le Ratchet : elle donne la première clef de chaîne `CK_0`, puis chaque clef de chaîne donne une clef de message `MK_i` et la clef de chaîne suivante.
 
-```
-RK ----> CK_0 ----> CK_1 ----> CK_2 ----> ...
-           |          |          |
-           v          v          v
-          MK_0       MK_1       MK_2
+```mermaid
+flowchart LR
+    RK --> CK_0 --> CK_1 --> CK_2 --> suite["..."]
+    CK_0 --> MK_0
+    CK_1 --> MK_1
+    CK_2 --> MK_2
 ```
 
 La dérivation est à sens unique : avec `CK_2`, on calcule les clefs des messages suivants, mais ni `CK_1`, ni `MK_0`, ni `MK_1`. Cette propriété suppose que le client efface aussi la clef racine une fois `CK_0` calculée.
