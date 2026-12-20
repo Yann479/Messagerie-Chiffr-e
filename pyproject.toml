@@ -1,0 +1,9 @@
+[project]
+name = "cipherchat"
+version = "0.1.0"
+description = "Messagerie chiffrée de bout en bout avec confidentialité persistante"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
