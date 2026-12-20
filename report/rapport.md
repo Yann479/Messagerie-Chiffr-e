@@ -228,10 +228,12 @@ Enfin, une méthode `destroy()` permet de désactiver le mécanisme en suppriman
 
 Afin de vérifier le bon fonctionnement des mécanismes développés, nous avons réalisé plusieurs tests automatisés à l'aide de la bibliothèque `pytest`.
 
-Les tests sont répartis en deux fichiers, correspondant aux deux principales parties du socle :
+Les tests du chiffrement et du Ratchet sont répartis en deux fichiers :
 
 - `test_message.py` : vérification du chiffrement, du déchiffrement et de la protection contre les rejeux. Cette dernière que nous avons ajouté suite à la réalisation de l'attaque et du correctif.
 - `test_ratchet.py` : vérification de la dérivation et du renouvellement des clefs.
+
+Les tests des identités, de la session et de la démonstration web sont décrits dans les sections 3.6 et 3.7.
 
 ## 3.3.1. Tests du chiffrement et du déchiffrement
 
@@ -262,6 +264,10 @@ Plusieurs vérifications sont réalisées :
 - La clef de chaîne évolue après chaque message
 - Chaque message dispose d'une clef différente
 - Les numéros des messages sont correctement incrémentés
+- La clef de chaîne courante ne redonne aucune des clefs de message précédentes
+- Un message chiffré avec une ancienne clef de message ne se déchiffre pas avec la clef de chaîne courante
+- Un Ratchet désactivé par `destroy()` ne produit plus de clef
+- Une clef initiale ou une clef racine invalide est rejetée
 
 Ces tests permettent de vérifier que le mécanisme fait correctement évoluer les clefs au fil des échanges.
 
@@ -374,7 +380,7 @@ Le fichier `test_web.py` contient 4 tests qui rejouent ces scénarios : la sessi
 
 ## 5. Correction
 
-## 5.1 Anti-Rejeu
+## 5.1. Anti-Rejeu
 
 Afin de corriger la vulnérabilité liée aux attaques par rejeu, nous avons mis en place un mécanisme de protection à l'aide de la classe `ReplayGuard`.
 
@@ -451,7 +457,7 @@ On constate que le message sérialisé occupe davantage d'espace que le message 
 
 Cette augmentation s'explique principalement par l'encodage Base64 du texte chiffré et du nonce, ainsi que par l'ajout des informations nécessaires à la transmission du message.
 
-Le volume transmis est donc supérieur d'environ 45% à celui du message initial.
+Le volume transmis est donc supérieur d'environ 45 % à celui du message initial.
 
 ## 6.3. Mesure des temps d'exécution
 
@@ -521,7 +527,7 @@ Le mécanisme de Ratchet nécessite environ 0,00840 ms pour générer une nouvel
 
 Ces résultats montrent que les mécanismes de dérivation et de renouvellement des clefs ajoutent un coût limité aux opérations cryptographiques.
 
-Concernant les tailles, le message initial de 1 024 octets atteint une taille moyenne de 1 487,89 octets après sérialisation. Cette augmentation est principalement liée à l'encodage base 64, au nonce, au tag d'authentification et aux informations supplémentaires nécessaires à la transmission du message.
+Concernant les tailles, le message initial de 1 024 octets atteint une taille moyenne de 1 487,89 octets après sérialisation. Cette augmentation est principalement liée à l'encodage Base64, au nonce, au tag d'authentification et aux informations supplémentaires nécessaires à la transmission du message.
 
 Enfin, l'expérience consacrée à la protection anti-rejeu met en évidence une différence importante entre les deux configurations testées.
 

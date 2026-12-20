@@ -76,7 +76,7 @@ PAGE = """
 
 
 def channel(root_key: bytes) -> dict:
-    """Un cliquet par sens de la conversation."""
+    """Un Ratchet par sens de la conversation."""
     return {d: SymmetricRatchet(derive_initial_chain_key(root_key, d)) for d in DIRECTIONS}
 
 

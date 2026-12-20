@@ -136,7 +136,7 @@ def test_forward_secrecy():
     current_chain_key = ratchet.get_current_chain_key()
 
     # Vérification : aucune ancienne clef n'est égale
-    # à la clé de chaîne actuelle.
+    # à la clef de chaîne actuelle.
     assert current_chain_key != key1
     assert current_chain_key != key2
     assert current_chain_key != key3

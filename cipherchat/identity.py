@@ -1,7 +1,7 @@
 """Étape 1 : identités.
 
-Clé d'identité Ed25519 (signature seulement) et prekey X25519 signée par
-cette identité. Seules les clés publiques (PublicBundle) vont sur l'annuaire.
+Clef d'identité Ed25519 (signature seulement) et prekey X25519 signée par
+cette identité. Seules les clefs publiques (PublicBundle) vont sur l'annuaire.
 """
 
 import base64
@@ -33,7 +33,7 @@ def is_valid_prekey_signature(
 
 @dataclass(frozen=True)
 class PublicBundle:
-    """Clés publiques d'un utilisateur, telles que publiées sur l'annuaire."""
+    """Clefs publiques d'un utilisateur, telles que publiées sur l'annuaire."""
 
     identity: bytes
     prekey: bytes
@@ -42,7 +42,7 @@ class PublicBundle:
     def __post_init__(self):
         sizes = (len(self.identity), len(self.prekey), len(self.signature))
         if sizes != (KEY_SIZE, KEY_SIZE, SIGNATURE_SIZE):
-            raise ValueError("paquet de clés mal formé")
+            raise ValueError("paquet de clefs mal formé")
 
     def to_bytes(self) -> bytes:
         return self.identity + self.prekey + self.signature
@@ -60,7 +60,7 @@ class PublicBundle:
 
 
 class Identity:
-    """Clés privées d'un utilisateur, qui restent côté client."""
+    """Clefs privées d'un utilisateur, qui restent côté client."""
 
     def __init__(self, identity_key: Ed25519PrivateKey, prekey: X25519PrivateKey):
         self.identity_key = identity_key

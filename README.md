@@ -15,11 +15,12 @@ pip install -r requirements.txt
 ```bash
 pytest <nom-fichier.py>                    
 python -m bench.measures        # mesures pour le rapport
+flask --app web.app run         # démo web
 ```
 
 ## Structure
 
-- `cipherchat/` : coeur crypto (identités, session, messages, cliquet, annuaire, client)
+- `cipherchat/` : coeur crypto (identités, session, messages, Ratchet, annuaire, client)
 - `attack/` : annuaire malveillant et démonstration de l'homme du milieu
 - `web/` : GUI web de démo (Flask)
 - `tests/` : tests `pytest`, un fichier par étape
@@ -31,7 +32,7 @@ python -m bench.measures        # mesures pour le rapport
 
 | | Shahin | Yann | Liza |
 |---|---|---|---|
-| Fichiers Pricipaux | `identity.py`, `session.py` | `message.py`, `ratchet.py` | `directory.py`, `client.py` |
-| Tests | `test_identity`, `test_session`  | `test_message` (rejeu, modification), `test_ratchet` (confidentialité persistante) | `test_attack` |
+| Fichiers Principaux | `identity.py`, `session.py` | `message.py`, `ratchet.py` | `directory.py`, `client.py` |
+| Tests | `test_identity`, `test_session`, `test_web` | `test_message` (rejeu, modification), `test_ratchet` (confidentialité persistante) | `test_attack` |
 | Ensuite | GUI Flask (`web/`) | mesures (`bench/`) | attaque (`attack/`) |
 | Rapport | contexte et modèle de menace, conception | implémentation et tests, mesures | attaque, correction |

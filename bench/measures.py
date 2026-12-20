@@ -190,7 +190,7 @@ def benchmark():
         "chiffrement_ms": sum(encryption_times) / ITERATIONS,
         "dechiffrement_ms": sum(decryption_times) / ITERATIONS,
         "ratchet_ms": sum(ratchet_times) / ITERATIONS,
-        "derivation_session_ms": sum(session_times) / ITERATIONS,
+        "derivation_chaine_ms": sum(session_times) / ITERATIONS,
         "taille_message_octets": sum(envelope_sizes) / ITERATIONS,
         "taille_entete_octets": sum(header_sizes) / ITERATIONS,
         "taille_cle_octets": 32,

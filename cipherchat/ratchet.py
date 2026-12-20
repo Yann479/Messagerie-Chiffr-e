@@ -1,6 +1,6 @@
 """ Ratchet
 
-- clef de chaîne initiale dérivée de la clé racine
+- clef de chaîne initiale dérivée de la clef racine
 - avancement : clef de chaîne -> (clef de message, nouvelle clef de chaîne)
 - effacement de l'ancienne clef de chaîne et de la clef de message après usage
 

@@ -1,8 +1,8 @@
 """Étape 2 : ouverture de session (X3DH simplifié).
 
-Alice vérifie la prekey de Bob, génère une clé éphémère EK et calcule
+Alice vérifie la prekey de Bob, génère une clef éphémère EK et calcule
 DH(EK, prekey). Bob reçoit EK avec le premier message et calcule
-DH(prekey, EK). Les deux en tirent la même clé racine par HKDF.
+DH(prekey, EK). Les deux en tirent la même clef racine par HKDF.
 """
 
 from typing import NamedTuple
@@ -30,7 +30,7 @@ class IdentityMismatch(SessionError):
 
 
 class ReplayedFirstMessage(SessionError):
-    """Clé éphémère déjà reçue."""
+    """Clef éphémère déjà reçue."""
 
 
 class SessionStart(NamedTuple):
@@ -47,13 +47,13 @@ def dh(private_key: X25519PrivateKey, peer_public: bytes) -> bytes:
     try:
         return private_key.exchange(X25519PublicKey.from_public_bytes(peer_public))
     except ValueError as exc:  # mauvaise taille ou point d'ordre faible
-        raise SessionError("clé publique X25519 invalide") from exc
+        raise SessionError("clef publique X25519 invalide") from exc
 
 
 def derive_root_key(
     shared_secret: bytes, identity_public: bytes, ephemeral_public: bytes, prekey_public: bytes
 ) -> bytes:
-    # les clés publiques de la session entrent dans info
+    # les clefs publiques de la session entrent dans info
     info = ROOT_KEY_INFO + identity_public + ephemeral_public + prekey_public
     hkdf = HKDF(algorithm=hashes.SHA256(), length=ROOT_KEY_SIZE, salt=None, info=info)
     return hkdf.derive(shared_secret)
@@ -64,7 +64,7 @@ def initiate_session(
 ) -> SessionStart:
     """Côté Alice. Avec verify_prekey=False, le client est vulnérable à l'attaque."""
     if expected_identity is not None and bundle.identity != expected_identity:
-        raise IdentityMismatch("clé d'identité inattendue")
+        raise IdentityMismatch("clef d'identité inattendue")
     if verify_prekey:
         verify_bundle(bundle)
     ephemeral = X25519PrivateKey.generate()
@@ -75,7 +75,7 @@ def initiate_session(
 
 
 def accept_session(identity: Identity, ephemeral_public: bytes) -> bytes:
-    """Côté Bob : recalcule la clé racine avec la clé éphémère reçue."""
+    """Côté Bob : recalcule la clef racine avec la clef éphémère reçue."""
     if ephemeral_public in identity.accepted_ephemerals:
         raise ReplayedFirstMessage("premier message rejoué")
     shared_secret = dh(identity.prekey, ephemeral_public)

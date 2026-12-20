@@ -65,7 +65,7 @@ def _validate_key(key):
     """Vérifie la taille de la clef AES."""
 
     if not isinstance(key, bytes) or len(key) != KEY_SIZE:
-        raise ValueError("La clé AES doit faire exactement 32 octets.")
+        raise ValueError("La clef AES doit faire exactement 32 octets.")
 
 
 def _build_aad(sender, recipient, message_number):

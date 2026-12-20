@@ -1,4 +1,4 @@
-"""Tests de l'étape 1 : clés, signature de la prekey, paquet publié."""
+"""Tests de l'étape 1 : clefs, signature de la prekey, paquet publié."""
 
 import json
 

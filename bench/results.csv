@@ -2,7 +2,7 @@ Mesure;Valeur
 chiffrement_ms;0.011990098999831389
 dechiffrement_ms;0.01191662900191659
 ratchet_ms;0.008396504990287212
-derivation_session_ms;0.007074889998875733
+derivation_chaine_ms;0.007074889998875733
 taille_message_octets;1487.89
 taille_entete_octets;56.89
 taille_cle_octets;32

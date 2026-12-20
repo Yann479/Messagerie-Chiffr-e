@@ -1,4 +1,4 @@
-"""Tests de l'étape 2 : accord de clé, prekey mal signée, homme du milieu."""
+"""Tests de l'étape 2 : accord de clef, prekey mal signée, homme du milieu."""
 
 from dataclasses import replace
 
