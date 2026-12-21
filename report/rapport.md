@@ -378,6 +378,38 @@ Le fichier `test_web.py` contient 4 tests qui rejouent ces scénarios : la sessi
 
 ## 4. Attaque
 
+### 4.1. Principe de l'attaque
+
+Nous considérons un annuaire contrôlé par Mallory. Bob publie normalement un paquet contenant sa clef d'identité Ed25519, sa prekey publique X25519 et la signature de cette prekey. Lorsque Alice demande le paquet de Bob, l'annuaire malveillant remplace uniquement la prekey publique de Bob par la prekey publique de Mallory. L'identité de Bob et la signature d'origine sont conservées.
+
+La signature ne correspond alors plus à la prekey reçue. Un client qui vérifie cette signature détecte la substitution et refuse l'ouverture de session. En revanche, un client qui désactive cette vérification utilise la prekey de Mallory pour calculer sa clef racine.
+
+### 4.2. Déroulement avec un client vulnérable
+
+1. Bob publie son paquet de clefs dans l'annuaire.
+2. Mallory remplace la prekey publique de Bob par sa propre prekey publique, sans modifier l'identité ni la signature de Bob.
+3. Alice récupère le paquet falsifié et, faute de vérifier la signature, accepte la prekey de Mallory.
+4. Alice génère une clef éphémère et calcule une clef racine à partir de la prekey substituée.
+5. Mallory connaît la clef privée correspondant à cette prekey et observe la clef éphémère transmise. Elle peut donc recalculer la même clef racine qu'Alice.
+6. Bob calcule de son côté une clef racine avec sa propre prekey privée. Cette clef est différente de celle d'Alice.
+
+Mallory peut ainsi établir deux côtés de la communication et déchiffrer les messages qu'elle relaie avant de les rechiffrer pour le destinataire. Alice et Bob ne partagent pas directement la même clef de session.
+
+### 4.3. Démonstration et tests
+
+La classe `MaliciousDirectory`, dans `cipherchat/directory.py`, simule le remplacement de la prekey. Elle conserve l'identité et la signature publiées par Bob, de sorte que la vérification cryptographique échoue bien sur le paquet modifié.
+
+La classe `Client`, dans `cipherchat/client.py`, récupère le paquet du destinataire auprès de l'annuaire et appelle `initiate_session()`. Le paramètre `verify_prekey` permet de comparer le comportement vulnérable (`False`) au comportement protégé (`True`).
+
+Le fichier `attack/mitm.py` regroupe le scénario de démonstration. Les tests de `tests/test_attack.py` vérifient notamment que :
+
+- un annuaire normal permet à deux clients d'obtenir la même clef racine ;
+- la substitution de prekey est détectée par un client qui vérifie la signature ;
+- un client qui ne vérifie pas la signature calcule une clef connue de Mallory ;
+- la clef calculée par Bob est différente de celle d'Alice dans le scénario attaqué.
+
+La démonstration porte sur le scénario précis de l'énoncé : l'annuaire remplace la prekey seule. Le remplacement de l'identité et de l'ensemble du paquet constitue un autre scénario, qui nécessite de comparer l'identité reçue à une identité de Bob connue à l'avance, par exemple avec `expected_identity`.
+
 ## 5. Correction
 
 ## 5.1. Anti-Rejeu
@@ -395,6 +427,17 @@ Cette correction permet donc d'empêcher qu'un même message soit accepté plusi
 Un test automatisé, `test_message_replay()`, permet de vérifier qu'une première réception est acceptée tandis qu'une seconde réception du même message est correctement rejetée.
 
 Enfin, le test `test_replay_not_marked_after_invalid_message()` vérifie qu'un message invalide n'est pas enregistré dans l'historique des messages reçus.
+
+## 5.2. Vérification de la signature de la prekey
+
+La correction de l'attaque MITM consiste à vérifier la signature Ed25519 de la prekey avant de réaliser l'échange X25519. Le client appelle `verify_bundle()` au début de `initiate_session()`. Si la signature ne correspond pas à la prekey reçue et à la clef d'identité du paquet, une exception `InvalidPrekeySignature` est levée et aucune clef de session n'est dérivée.
+
+Dans notre scénario, l'annuaire conserve la clef d'identité de Bob mais remplace sa prekey par celle de Mallory. La signature initiale ne peut donc pas authentifier la nouvelle prekey. Le client protégé refuse la session, empêchant Mallory d'obtenir une clef racine partagée avec Alice.
+
+Le test `test_malicious_directory_substitution_is_detected()` vérifie le rejet de la prekey substituée. Le test `test_vulnerable_client_allows_mitm_but_protected_client_rejects_it()` compare les deux comportements : l'attaque réussit lorsque la vérification est désactivée et est bloquée lorsqu'elle est activée.
+
+Cette vérification protège contre la substitution de la prekey seule. Pour se protéger également contre le remplacement du paquet complet par un paquet appartenant à Mallory, le client doit connaître et vérifier par un canal indépendant la clef d'identité attendue de Bob.
+
 
 ## 6. Mesures
 
